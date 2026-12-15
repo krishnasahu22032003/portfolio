@@ -44,30 +44,32 @@ export const metadata: Metadata = {
   authors: [{ name: siteName, url: siteUrl }],
   creator: siteName,
   applicationName: siteName,
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteUrl,
-    title: `${siteName} — Software Engineer`,
-    description: siteDescription,
-    siteName,
-    images: [
-      {
-        url: "/og-image1.png",
-        width: 1200,
-        height: 630,
-        alt: "Krishna Sahu Portfolio",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteName} — Software Engineer`,
-    description: siteDescription,
-    images: ["/og-image1.png"],
-    creator: "@krishnasahu2203",
-    site: "@krishnasahu2203"
-  },
+
+openGraph: {
+  type: "website",
+  locale: "en_US",
+  url: siteUrl,
+  title: `${siteName} — Software Engineer`,
+  description: siteDescription,
+  siteName,
+  images: [
+    {
+      url: "/og-image-v2.png",
+      width: 1200,
+      height: 630,
+      alt: "Krishna Sahu — Software Engineer",
+    },
+  ],
+},
+twitter: {
+  card: "summary_large_image",
+  title: `${siteName} — Software Engineer`,
+  description: siteDescription,
+  images: ["/og-image-v2.png"],
+  creator: "@krishnasahu2203",
+  site: "@krishnasahu2203",
+},
+
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
