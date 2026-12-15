@@ -54,7 +54,7 @@ openGraph: {
   siteName,
   images: [
     {
-      url: "/og-image-v2.png",
+      url: "/og-image-v3.png",
       width: 1200,
       height: 630,
       alt: "Krishna Sahu — Software Engineer",
@@ -65,7 +65,7 @@ twitter: {
   card: "summary_large_image",
   title: `${siteName} — Software Engineer`,
   description: siteDescription,
-  images: ["/og-image-v2.png"],
+  images: ["/og-image-v3.png"],
   creator: "@krishnasahu2203",
   site: "@krishnasahu2203",
 },
