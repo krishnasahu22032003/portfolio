@@ -82,7 +82,7 @@ const socialLinks = [
 ];
 
 const linkClassName =
-  "inline-flex w-fit text-[12px] leading-7 text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 focus-visible:ring-offset-4";
+  "inline-flex w-fit text-[12px] leading-6 text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 focus-visible:ring-offset-4";
 
 function FooterLink({
   label,
@@ -115,10 +115,10 @@ function FooterLink({
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto w-full max-w-[704px] px-4 py-9 sm:py-11">
+    <footer className="border-t border-border px-4">
+      <div className="mx-auto w-full max-w-2xl py-8 sm:py-10">
         {/* Identity */}
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <Link
             href="/"
             aria-label="Home"
@@ -133,14 +133,14 @@ export default function Footer() {
         </div>
 
         {/* Navigation */}
-        <div className="mt-9 grid grid-cols-1 gap-8 border-t border-border/70 pt-7 sm:mt-10 sm:grid-cols-[1fr_auto] sm:gap-12">
+        <div className="mt-8 grid grid-cols-1 gap-7 border-t border-border/70 pt-6 sm:grid-cols-[1fr_auto] sm:gap-10">
           <div>
             <p className="mb-3 font-mono text-[9px] tracking-[0.14em] text-muted-foreground/70">
               EXPLORE
             </p>
 
             <nav aria-label="Footer navigation">
-              <ul className="flex flex-wrap gap-x-6 gap-y-1">
+              <ul className="flex flex-wrap gap-x-5 gap-y-1">
                 {primaryLinks.map((link) => (
                   <li key={link.label}>
                     <FooterLink {...link} />
@@ -155,7 +155,7 @@ export default function Footer() {
               BEYOND THE CODE
             </p>
 
-            <ul className="flex flex-wrap gap-x-6 gap-y-1 sm:flex-col sm:gap-0">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 sm:flex-col sm:gap-0">
               {personalLinks.map((link) => (
                 <li key={link.label}>
                   <FooterLink {...link} />
@@ -166,12 +166,12 @@ export default function Footer() {
         </div>
 
         {/* Social links */}
-        <div className="mt-8 flex flex-col gap-3 border-t border-border/70 pt-6 sm:mt-9 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-7 flex flex-col gap-4 border-t border-border/70 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono text-[9px] tracking-[0.14em] text-muted-foreground/70">
             FIND ME ELSEWHERE
           </p>
 
-          <ul className="flex items-center gap-3.5">
+          <ul className="flex items-center gap-4">
             {socialLinks.map(({ label, href, icon: Icon }) => {
               const isEmail = href.startsWith("mailto:");
 
@@ -197,7 +197,7 @@ export default function Footer() {
         </div>
 
         {/* Closing line */}
-        <div className="mt-8 flex flex-col gap-2.5 border-t border-border/70 pt-5 text-[10px] text-muted-foreground sm:mt-9 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-7 flex flex-col gap-2 border-t border-border/70 pt-5 text-[10px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <span>
             © {new Date().getFullYear()} All rights reserved.
           </span>

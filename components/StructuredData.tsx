@@ -4,7 +4,7 @@ export default function StructuredData() {
     "@type": "Person",
     name: "Krishna Sahu",
     url: "https://krishnastack.com",
-    image: "https://krishnastack.com/og-image.png",
+    image: "https://krishnastack.com/og-image1.png",
     jobTitle: "Full Stack Software Engineer",
     description:
       "Full Stack Software Engineer specializing in React, Next.js, Node.js, TypeScript, AWS, and DevOps.",

@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     siteName,
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image1.png",
         width: 1200,
         height: 630,
         alt: "Krishna Sahu Portfolio",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${siteName} — Software Engineer`,
     description: siteDescription,
-    images: ["/og-image.png"],
+    images: ["/og-image1.png"],
     creator: "@krishnasahu2203",
     site: "@krishnasahu2203"
   },
