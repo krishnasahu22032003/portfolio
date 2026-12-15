@@ -1,16 +1,17 @@
-@import 'tailwindcss';
+
+@import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
 @font-face {
-  font-family: 'Satoshi';
-  src: url('/fonts/Satoshi-Variable.ttf') format('truetype');
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-Variable.ttf") format("truetype");
   font-weight: 300 900;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Satoshi Italic';
-  src: url('/fonts/Satoshi-VariableItalic.ttf') format('truetype');
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-VariableItalic.ttf") format("truetype");
   font-weight: 300 900;
   font-style: italic;
   font-display: swap;
@@ -21,9 +22,11 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
-  --font-mono: var(--font-mono);
+  --font-mono: var(--font-geist-mono, ui-monospace);
+
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -40,16 +43,37 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* --------------------------------------------------
+   DESIGN TOKENS
+-------------------------------------------------- */
+
 :root {
   --radius: 0.5rem;
   --blog-font-size: 17px;
 
+  --font-body: "Satoshi", sans-serif;
+  --font-display: "Iowan Old Style", "Baskerville", "Georgia", serif;
+
+  /* Motion system */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --duration-fast: 180ms;
+  --duration-normal: 320ms;
+  --duration-slow: 650ms;
+
+  --motion-distance-sm: 4px;
+  --motion-distance-md: 10px;
+
+  /* Light theme */
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
 
@@ -107,23 +131,61 @@
   --ring: oklch(0.97 0 0 / 25%);
 }
 
+/* --------------------------------------------------
+   BASE
+-------------------------------------------------- */
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
+html {
+  scroll-behavior: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-feature-settings: 'ss01', 'ss02';
+    font-feature-settings: "ss01", "ss02";
   }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-serif;
-    letter-spacing: -0.015em;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-sans;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
+
+  p {
+    text-wrap: pretty;
+  }
+
   ::selection {
     background: var(--accent);
     color: var(--accent-foreground);
   }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
+
+/* --------------------------------------------------
+   TYPOGRAPHY
+-------------------------------------------------- */
 
 .font-display {
   font-family: var(--font-display), serif;
@@ -142,45 +204,212 @@
   @apply text-muted-foreground;
 }
 
-.prose pre {
-  @apply relative;
+.font-editorial {
+  font-feature-settings: "ss01", "ss02", "kern";
+  letter-spacing: -0.045em;
 }
 
-.prose .group:hover .opacity-0 {
-  @apply opacity-100;
+/* --------------------------------------------------
+   EDITORIAL LABELS
+-------------------------------------------------- */
+
+.eyebrow {
+  font-family: var(--font-geist-mono, ui-monospace);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
+
+/* --------------------------------------------------
+   TEXT INTERACTIONS
+-------------------------------------------------- */
+
+/* Underline draws from left to right */
+
+.link-underline {
+  position: relative;
+  display: inline;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size var(--duration-normal) var(--ease-out-expo);
+}
+
+.link-underline:hover,
+.link-underline:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Animated underline for inline highlights */
+
+.text-highlight {
+  position: relative;
+  display: inline;
+  color: var(--foreground);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 95%;
+  background-size: 0% 1px;
+  transition:
+    color var(--duration-normal) var(--ease-standard),
+    background-size 500ms var(--ease-out-expo);
+}
+
+.text-highlight:hover {
+  background-size: 100% 1px;
+}
+
+/* Subtle interactive text */
+
+.interactive-text {
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.interactive-text:hover {
+  color: var(--foreground);
+}
+
+/* --------------------------------------------------
+   MOTION SYSTEM
+-------------------------------------------------- */
 
 @keyframes fadeInBlur {
-  0% {
+  from {
     opacity: 0;
-    filter: blur(6px);
+    filter: blur(5px);
     transform: translateY(6px);
   }
-  100% {
+
+  to {
     opacity: 1;
-    filter: blur(0px);
+    filter: blur(0);
     transform: translateY(0);
   }
 }
 
 .animate-fade-in-blur {
-  animation: fadeInBlur 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-delay: 0.2s;
-  opacity: 0;
-  filter: blur(4px);
+  animation: fadeInBlur 700ms var(--ease-out-expo) 200ms both;
 }
+
+@keyframes wordReveal {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.word-reveal {
+  display: inline-block;
+  opacity: 0;
+  animation: wordReveal 700ms var(--ease-out-expo) both;
+  will-change: transform, opacity;
+}
+
+/* Small reveal for content */
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-md));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-reveal-up {
+  animation: revealUp 650ms var(--ease-out-expo) both;
+}
+
+/* --------------------------------------------------
+   MICROINTERACTIONS
+-------------------------------------------------- */
+
+/* Controlled hover lift */
+
+.hover-lift {
+  transition:
+    transform var(--duration-normal) var(--ease-out-expo),
+    color var(--duration-normal) var(--ease-standard);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+}
+
+/* Icon movement */
+
+.icon-shift {
+  transition: transform var(--duration-normal) var(--ease-out-expo);
+}
+
+.group:hover .icon-shift {
+  transform: translate(2px, -2px);
+}
+
+/* Image interaction */
+
+.image-refine {
+  overflow: hidden;
+}
+
+.image-refine img {
+  transition:
+    transform 800ms var(--ease-out-expo),
+    filter 500ms var(--ease-standard);
+}
+
+.image-refine:hover img {
+  transform: scale(1.035);
+}
+
+/* Subtle border response */
+
+.border-refine {
+  transition: border-color var(--duration-normal) var(--ease-standard);
+}
+
+.border-refine:hover {
+  border-color: var(--muted-foreground);
+}
+
+/* --------------------------------------------------
+   BUTTON INNER SHADOWS
+-------------------------------------------------- */
 
 .btn-inner-shadow {
   box-shadow:
     inset 0 1px 1.5px rgba(0, 0, 0, 0.06),
     inset 0 1px 3px rgba(0, 0, 0, 0.03);
-  transition: box-shadow 0.25s ease, transform 0.25s ease;
+
+  transition:
+    box-shadow 250ms ease,
+    transform 250ms var(--ease-out-expo);
 }
 
 .btn-inner-shadow:hover {
   box-shadow:
     inset 0 1px 2px rgba(0, 0, 0, 0.1),
     inset 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.btn-inner-shadow:active {
+  transform: scale(0.985);
 }
 
 .dark .btn-inner-shadow {
@@ -195,6 +424,10 @@
     inset 0 2px 5px rgba(255, 255, 255, 0.04);
 }
 
+/* --------------------------------------------------
+   SKILL INNER SHADOWS
+-------------------------------------------------- */
+
 .skill-inner-shadow {
   box-shadow:
     inset 0 1px 2px rgba(0, 0, 0, 0.05),
@@ -207,11 +440,16 @@
     inset 0 1px 3px rgba(255, 255, 255, 0.02);
 }
 
+/* --------------------------------------------------
+   TAG INNER SHADOWS
+-------------------------------------------------- */
+
 .tag-inner-shadow {
   box-shadow:
     inset 0 1px 2px rgba(0, 0, 0, 0.05),
     inset 0 1px 2px rgba(0, 0, 0, 0.03);
-  transition: box-shadow 0.2s ease;
+
+  transition: box-shadow 200ms ease;
 }
 
 .tag-inner-shadow:hover {
@@ -230,6 +468,33 @@
   box-shadow:
     inset 0 1px 3px rgba(255, 255, 255, 0.06),
     inset 0 2px 5px rgba(255, 255, 255, 0.03);
+}
+
+/* --------------------------------------------------
+   EQUALIZER
+-------------------------------------------------- */
+
+@keyframes eqBar {
+  0%,
+  100% {
+    height: 4px;
+  }
+
+  50% {
+    height: 14px;
+  }
+}
+
+/* --------------------------------------------------
+   PROSE / BLOG
+-------------------------------------------------- */
+
+.prose pre {
+  @apply relative;
+}
+
+.prose .group:hover .opacity-0 {
+  @apply opacity-100;
 }
 
 .prose {
@@ -258,33 +523,9 @@
   font-size: calc(var(--blog-font-size) * 1.2);
 }
 
-@keyframes eqBar {
-  0%, 100% {
-    height: 4px;
-  }
-  50% {
-    height: 14px;
-  }
-}
-
-@keyframes wordReveal {
-  0% {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(8px);
-  }
-  100% {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0);
-  }
-}
-
-.word-reveal {
-  display: inline-block;
-  opacity: 0;
-  animation: wordReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
+/* --------------------------------------------------
+   CURSOR
+-------------------------------------------------- */
 
 @media (pointer: fine) {
   .has-custom-cursor,
@@ -294,6 +535,10 @@
   }
 }
 
+/* --------------------------------------------------
+   SCROLLBAR
+-------------------------------------------------- */
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -301,4 +546,29 @@
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* --------------------------------------------------
+   ACCESSIBILITY
+-------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .word-reveal {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .hover-lift:hover {
+    transform: none;
+  }
 }

@@ -1,123 +1,189 @@
-"use client"
 
-import { motion } from "framer-motion"
-import { workExperience } from "@/lib/WorkExperience"
+"use client";
 
-const sectionContainer = {
+import { motion, useReducedMotion } from "framer-motion";
+import { workExperience } from "@/lib/WorkExperience";
+
+const ease = [0.16, 1, 0.3, 1] as const;
+
+const sectionVariants = {
   hidden: {},
   show: {
-    transition: { staggerChildren: 0.12, delayChildren: 0.1 },
+    transition: {
+      staggerChildren: 0.14,
+      delayChildren: 0.08,
+    },
   },
-}
+};
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 16, filter: "blur(6px)" },
+const entryVariants = {
+  hidden: {
+    opacity: 0,
+    y: 14,
+    filter: "blur(5px)",
+  },
   show: {
     opacity: 1,
     y: 0,
     filter: "blur(0px)",
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
+    transition: {
+      duration: 0.7,
+      ease,
+    },
   },
-}
+};
 
-const listContainer = {
+const listVariants = {
   hidden: {},
   show: {
-    transition: { staggerChildren: 0.06 },
+    transition: {
+      staggerChildren: 0.055,
+      delayChildren: 0.08,
+    },
   },
-}
+};
 
-const pointVariant = {
-  hidden: { opacity: 0, y: 10 },
+const pointVariants = {
+  hidden: {
+    opacity: 0,
+    y: 7,
+  },
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const },
+    transition: {
+      duration: 0.45,
+      ease,
+    },
   },
-}
+};
 
-const tagVariant = {
-  hidden: { opacity: 0, y: 8, scale: 0.95 },
+const tagVariants = {
+  hidden: {
+    opacity: 0,
+    y: 5,
+  },
   show: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] as const },
+    transition: {
+      duration: 0.35,
+      ease,
+    },
   },
-}
+};
 
-const WorkPage = () => {
+export default function WorkPage() {
+  const reduceMotion = useReducedMotion() ?? false;
+
   return (
-    <section className="container mx-auto max-w-2xl px-4 py-6">
-      <motion.h1
-        initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="font-serif text-[clamp(2.25rem,7vw,2.2rem)] font-semibold italic leading-none tracking-tight text-foreground"
+    <section
+      aria-labelledby="work-heading"
+      className="mx-auto w-full max-w-2xl min-w-0 pb-16 pt-6 sm:pb-20 sm:pt-8"
+    >
+      {/* Introduction */}
+      <motion.header
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.7,
+          ease,
+        }}
       >
-        Work Experience
-      </motion.h1>
+        <h1
+          id="work-heading"
+          className="text-[clamp(1.8rem,3.8vw,2.25rem)] font-medium leading-[1.15] tracking-[-0.05em] text-foreground"
+        >
+         Where I've worked.
+        </h1>
 
+        <p className="mt-3 max-w-[390px] text-[13px] leading-[1.8] text-muted-foreground sm:text-sm">
+          The teams I've worked with, systems I've built, and
+          problems I've had the opportunity to solve.
+        </p>
+      </motion.header>
+
+      {/* Experience collection */}
       <motion.div
-        variants={sectionContainer}
-        initial="hidden"
-        animate="show"
-        className="mt-8 border-t border-border"
+        variants={sectionVariants}
+        initial={reduceMotion ? false : "hidden"}
+        whileInView="show"
+        viewport={{
+          once: true,
+          amount: 0.08,
+        }}
+        className="mt-10 border-t border-border"
       >
         {workExperience.map((exp) => (
-          <motion.div
+          <motion.article
             key={exp.company}
-            variants={fadeUp}
-            className="border-b border-border py-6"
+            variants={reduceMotion ? undefined : entryVariants}
+            className="border-b border-border py-7 sm:py-8"
           >
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[15px] font-semibold tracking-tight text-foreground">
+            {/* Company and employment details */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+              <div className="min-w-0">
+                <h2 className="text-[16px] font-semibold leading-snug tracking-[-0.035em] text-foreground">
                   {exp.company}
-                </span>
-                <span className="text-[12px] text-muted-foreground">
-                  {exp.subtitle}
-                </span>
+                </h2>
+{/* No company subtitle */}
               </div>
 
-              <div className="flex flex-col gap-1 sm:items-end sm:text-right">
-                <span className="text-[12px] text-muted-foreground">
+              <div className="flex shrink-0 flex-row flex-wrap items-center gap-x-3 gap-y-1 sm:flex-col sm:items-end sm:gap-1">
+                <span className="text-[11px] tabular-nums tracking-[0.015em] text-muted-foreground">
                   {exp.duration}
                 </span>
-                <span className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-muted-foreground">
+
+                <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   {exp.location}
+
                   {exp.current && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    <span
+                      aria-label="Currently working here"
+                      className="relative flex h-1.5 w-1.5"
+                    >
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:animate-none" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    </span>
                   )}
                 </span>
               </div>
             </div>
 
-            <span className="mt-4 block text-[13px] font-medium tracking-wide text-foreground">
-              {exp.role}
-            </span>
+            {/* Role */}
+            <div className="mt-1">
+              <p className="text-[13px] font-medium tracking-[-0.01em] text-foreground">
+                {exp.role}
+              </p>
+            </div>
 
+            {/* Contributions */}
             <motion.ul
-              variants={listContainer}
-              initial="hidden"
-              animate="show"
-              className="mt-4 flex flex-col gap-2.5"
+              variants={reduceMotion ? undefined : listVariants}
+              className="mt-4 flex flex-col gap-3"
             >
-              {exp.points.map((point, i) => (
+              {exp.points.map((point, pointIndex) => (
                 <motion.li
-                  key={i}
-                  variants={pointVariant}
-                  className="flex gap-2.5 text-[14px] leading-relaxed text-muted-foreground"
+                  key={`${exp.company}-point-${pointIndex}`}
+                  variants={reduceMotion ? undefined : pointVariants}
+                  className="flex items-start gap-3 text-[13px] leading-[1.85] text-muted-foreground sm:text-[13.5px]"
                 >
-                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/40" />
-                  <span>
-                    {point.map((part, j) =>
-                      j === 1 ? (
-                        <span key={j} className="font-semibold text-foreground">
+                  <span
+                    aria-hidden="true"
+                    className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-muted-foreground/50"
+                  />
+
+                  <span className="min-w-0">
+                    {point.map((part, partIndex) =>
+                      partIndex === 1 ? (
+                        <strong
+                          key={partIndex}
+                          className="font-semibold text-foreground"
+                        >
                           {part}
-                        </span>
+                        </strong>
                       ) : (
-                        <span key={j}>{part}</span>
+                        <span key={partIndex}>{part}</span>
                       )
                     )}
                   </span>
@@ -125,27 +191,40 @@ const WorkPage = () => {
               ))}
             </motion.ul>
 
+            {/* Technologies */}
             <motion.div
-              variants={listContainer}
-              initial="hidden"
-              animate="show"
+              variants={reduceMotion ? undefined : listVariants}
               className="mt-5 flex flex-wrap gap-2"
+              aria-label={`${exp.company} technologies`}
             >
               {exp.tags.map((tag) => (
                 <motion.span
                   key={tag}
-                  variants={tagVariant}
-                  className="tag-inner-shadow rounded-full border border-border bg-card px-3 py-1.5 text-[12px] font-medium tracking-wide text-muted-foreground"
+                  variants={reduceMotion ? undefined : tagVariants}
+                  className="tag-inner-shadow rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium tracking-[0.01em] text-muted-foreground transition-colors duration-200 hover:border-foreground/30 hover:text-foreground sm:px-3"
                 >
                   {tag}
                 </motion.span>
               ))}
             </motion.div>
-          </motion.div>
+          </motion.article>
         ))}
       </motion.div>
-    </section>
-  )
-} ;
 
-export default WorkPage
+      {/* Closing detail */}
+      <motion.p
+        initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.5 }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.5,
+          ease,
+        }}
+        className="mt-6 text-[11px] leading-[1.8] text-muted-foreground"
+      >
+        Focused on building reliable systems, thoughtful interfaces,
+        and products that solve real problems.
+      </motion.p>
+    </section>
+  );
+}

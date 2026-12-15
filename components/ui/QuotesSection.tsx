@@ -1,7 +1,12 @@
-"use client"
 
-import { useEffect, useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 
 export const animeQuotes = [
   {
@@ -79,103 +84,217 @@ export const animeQuotes = [
     author: "Monkey D. Luffy",
     anime: "One Piece",
   },
-]
+];
 
-const DURATION = 5800
+const DURATION = 5800;
+const ease = [0.22, 1, 0.36, 1] as const;
 
-const Quotes = () => {
-  const [index, setIndex] = useState(0)
+export default function Quotes() {
+  const [index, setIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const reduceMotion = useReducedMotion() ?? false;
+
+  const progressRef = useRef<HTMLSpanElement>(null);
+  const elapsedRef = useRef(0);
+  const startTimeRef = useRef<number | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+
+  const current = animeQuotes[index];
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setIndex((i) => (i + 1) % animeQuotes.length)
-    }, DURATION)
-    return () => clearInterval(interval)
-  }, [])
+    if (reduceMotion) return;
 
-  const current = animeQuotes[index]
+    if (isPaused) {
+      if (startTimeRef.current !== null) {
+        elapsedRef.current +=
+          performance.now() - startTimeRef.current;
+
+        startTimeRef.current = null;
+      }
+
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+
+      return;
+    }
+
+    startTimeRef.current = performance.now();
+
+    const animate = (now: number) => {
+      if (startTimeRef.current === null) return;
+
+      const elapsed =
+        elapsedRef.current + (now - startTimeRef.current);
+
+      const nextProgress = Math.min(elapsed / DURATION, 1);
+
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${nextProgress})`;
+      }
+
+      if (nextProgress >= 1) {
+        elapsedRef.current = 0;
+        startTimeRef.current = null;
+        setIndex((currentIndex) => (currentIndex + 1) % animeQuotes.length);
+        return;
+      }
+
+      animationFrameRef.current = requestAnimationFrame(animate);
+    };
+
+    animationFrameRef.current = requestAnimationFrame(animate);
+
+    return () => {
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+
+      if (startTimeRef.current !== null) {
+        elapsedRef.current +=
+          performance.now() - startTimeRef.current;
+
+        startTimeRef.current = null;
+      }
+    };
+  }, [index, isPaused, reduceMotion]);
+
+  const changeQuote = (nextIndex: number) => {
+    if (nextIndex === index) return;
+
+    elapsedRef.current = 0;
+    startTimeRef.current = null;
+
+    if (progressRef.current) {
+      progressRef.current.style.transform = "scaleX(0)";
+    }
+
+    setIndex(nextIndex);
+  };
+
+  const handlePause = () => {
+    setIsPaused(true);
+  };
+
+  const handleResume = () => {
+    setIsPaused(false);
+  };
 
   return (
-    <section className="container mx-auto max-w-2xl px-8 py-16 sm:py-20">
-      <motion.div
-        initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="relative overflow-hidden rounded-2xl border border-border bg-card  py-8  sm:py-10"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 60% at 50% 0%, var(--muted-foreground) 0%, transparent 60%)",
-            opacity: 0.05,
-          }}
-        />
-
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-10 -right-6 select-none font-serif text-[11rem] italic leading-none text-muted-foreground/[0.05] sm:text-[14rem]"
-        >
-          &rdquo;
-        </span>
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-10 -left-6 select-none font-serif text-[11rem] italic leading-none text-muted-foreground/[0.05] sm:text-[14rem]"
-        >
-          &rdquo;
-        </span>
-
-        <div className="relative flex h-36 flex-col items-center justify-center text-center sm:h-32">
-          <AnimatePresence mode="wait">
+    <aside
+      aria-label="A thought worth keeping"
+      className="mx-auto w-full max-w-2xl py-8 sm:py-10"
+      onMouseEnter={handlePause}
+      onMouseLeave={handleResume}
+      onFocusCapture={handlePause}
+      onBlurCapture={(event) => {
+        if (
+          !event.currentTarget.contains(
+            event.relatedTarget as Node | null
+          )
+        ) {
+          handleResume();
+        }
+      }}
+    >
+      <div className="border-y border-border/80 py-7 sm:py-9">
+        {/* Quote */}
+        <div className="flex min-h-[166px] items-center justify-center px-2 sm:min-h-[146px] sm:px-8">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={index}
-              initial={{ opacity: 0, y: 12, filter: "blur(8px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -12, filter: "blur(8px)" }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-5 px-2 sm:px-10"
+              initial={
+                reduceMotion
+                  ? false
+                  : { opacity: 0, y: 5 }
+              }
+              animate={{ opacity: 1, y: 0 }}
+              exit={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: -5 }
+              }
+              transition={{
+                opacity: {
+                  duration: 0.35,
+                  ease: "easeOut",
+                },
+                y: {
+                  duration: 0.45,
+                  ease,
+                },
+              }}
+              className="w-full"
             >
-              <p className="font-serif text-[16px] italic leading-relaxed tracking-tight text-foreground line-clamp-3 sm:text-lg">
-                &ldquo;{current.quote}&rdquo;
-              </p>
+              <blockquote className="mx-auto max-w-[560px] text-center">
+                <p className="font-serif text-[15px] italic leading-[1.8] tracking-[-0.015em] text-foreground sm:text-[17px] sm:leading-[1.75]">
+                  &ldquo;{current.quote}&rdquo;
+                </p>
 
-              <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
-                <span className="font-medium text-foreground/80">
-                  {current.author}
-                </span>
-                <span className="text-muted-foreground/40">&middot;</span>
-                <span className="italic">{current.anime}</span>
-              </div>
+                <footer className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px]">
+                  <span className="font-medium text-foreground">
+                    {current.author}
+                  </span>
+
+                  <span
+                    aria-hidden="true"
+                    className="text-muted-foreground/50"
+                  >
+                    /
+                  </span>
+
+                  <cite className="not-italic text-muted-foreground">
+                    {current.anime}
+                  </cite>
+                </footer>
+              </blockquote>
             </motion.div>
           </AnimatePresence>
         </div>
 
-        <div className="relative mt-5 px-4 flex items-center justify-center gap-1.5">
-          {animeQuotes.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`Show quote ${i + 1}`}
-              onClick={() => setIndex(i)}
-              className="relative h-1 w-6 overflow-hidden rounded-full bg-muted-foreground/15"
-            >
-              {i === index && (
-                <motion.span
-                  key={index}
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: DURATION / 1000, ease: "linear" }}
-                  className="absolute inset-0 origin-left rounded-full bg-foreground/50"
-                />
-              )}
-            </button>
-          ))}
-        </div>
-      </motion.div>
-    </section>
-  )
-}
+        {/* Progress navigation */}
+        <div
+          role="group"
+          aria-label="Choose a quote"
+          className="mt-7 flex min-h-6 items-center justify-center gap-2"
+        >
+          {animeQuotes.map((quote, i) => {
+            const active = index === i;
+            const completed = i < index;
 
-export default Quotes
+            return (
+              <button
+                key={`${quote.author}-${i}`}
+                type="button"
+                aria-label={`Show quote ${i + 1} by ${quote.author}`}
+                aria-pressed={active}
+                onClick={() => changeQuote(i)}
+                className="group flex h-6 w-3 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 focus-visible:ring-offset-2"
+              >
+                <span className="relative block h-[3px] w-3 overflow-hidden rounded-full bg-muted-foreground/20 transition-colors duration-300 group-hover:bg-muted-foreground/35">
+                  {completed && (
+                    <span className="absolute inset-0 rounded-full bg-foreground/45" />
+                  )}
+
+                  {active && (
+                    <span
+                      ref={progressRef}
+                      className="absolute inset-0 origin-left rounded-full bg-foreground/70"
+                      style={{
+                        transform: "scaleX(0)",
+                        willChange: "transform",
+                      }}
+                    />
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </aside>
+  );
+}

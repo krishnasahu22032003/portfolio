@@ -1,18 +1,29 @@
-"use client"
 
-import { motion } from "framer-motion"
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowUpRight,
+  Code2,
+  Workflow,
+  Database,
+  BrainCircuit,
+  Server,
+  Cloud,
+} from "lucide-react";
+import * as SimpleIcons from "react-icons/si";
+import type { IconType } from "react-icons";
 
 const stack = [
   {
     index: "01",
-    label: "Language",
+    label: "Languages",
     items: [
       { name: "TypeScript", href: "https://www.typescriptlang.org" },
       { name: "JavaScript", href: "https://developer.mozilla.org/en-US/docs/Web/JavaScript" },
       { name: "SQL", href: "https://en.wikipedia.org/wiki/SQL" },
     ],
   },
-
   {
     index: "02",
     label: "Frontend",
@@ -28,7 +39,6 @@ const stack = [
       { name: "GSAP", href: "https://gsap.com" },
     ],
   },
-
   {
     index: "03",
     label: "Backend",
@@ -47,10 +57,9 @@ const stack = [
       { name: "System Design", href: "https://martinfowler.com" },
     ],
   },
-
   {
     index: "04",
-    label: "Database",
+    label: "Databases",
     items: [
       { name: "PostgreSQL", href: "https://www.postgresql.org" },
       { name: "MongoDB", href: "https://www.mongodb.com" },
@@ -60,7 +69,6 @@ const stack = [
       { name: "MySQL", href: "https://www.mysql.com" },
     ],
   },
-
   {
     index: "05",
     label: "Cloud & DevOps",
@@ -83,7 +91,6 @@ const stack = [
       { name: "GitHub", href: "https://github.com" },
     ],
   },
-
   {
     index: "06",
     label: "AI Engineering",
@@ -92,122 +99,252 @@ const stack = [
       { name: "LangChain", href: "https://www.langchain.com" },
       { name: "LangGraph", href: "https://langchain-ai.github.io/langgraph/" },
       { name: "RAG", href: "https://en.wikipedia.org/wiki/Retrieval-augmented_generation" },
+      { name: "MCP", href: "https://modelcontextprotocol.io" },
       { name: "Vector Databases", href: "https://www.pinecone.io" },
       { name: "AI Agents", href: "https://langchain-ai.github.io/langgraph/" },
-      { name: "MCP", href: "https://modelcontextprotocol.io" },
       { name: "Prompt Engineering", href: "https://platform.openai.com/docs/guides/prompt-engineering" },
       { name: "AI Workflows", href: "https://www.langchain.com" },
     ],
   },
+] as const;
 
-  {
-    index: "07",
-    label: "Design",
-    items: [
-      { name: "Figma", href: "https://www.figma.com" },
-    ],
-  },
-];
+const ease = [0.16, 1, 0.3, 1] as const;
 
+const simpleIcons = SimpleIcons as unknown as Record<string, IconType>;
 
-const sectionContainer = {
+const technologyIconNames: Record<string, string> = {
+  TypeScript: "SiTypescript",
+  JavaScript: "SiJavascript",
+  React: "SiReact",
+  "Next.js": "SiNextdotjs",
+  "Tailwind CSS": "SiTailwindcss",
+  "shadcn/ui": "SiShadcnui",
+  "Redux Toolkit": "SiRedux",
+  "TanStack Query": "SiTanstackquery",
+  Zustand: "SiZustand",
+  "Framer Motion": "SiFramer",
+  GSAP: "SiGreensock",
+
+  "Node.js": "SiNodedotjs",
+  Express: "SiExpress",
+  GraphQL: "SiGraphql",
+  WebSockets: "SiSocketdotio",
+  Kafka: "SiApachekafka",
+  Zod: "SiZod",
+
+  PostgreSQL: "SiPostgresql",
+  MongoDB: "SiMongodb",
+  Redis: "SiRedis",
+  Prisma: "SiPrisma",
+  MySQL: "SiMysql",
+
+  AWS: "SiAmazonaws",
+  Docker: "SiDocker",
+  Kubernetes: "SiKubernetes",
+  Terraform: "SiTerraform",
+  ArgoCD: "SiArgocd",
+  Git: "SiGit",
+  "GitHub Actions": "SiGithubactions",
+  NGINX: "SiNginx",
+  Linux: "SiLinux",
+  Prometheus: "SiPrometheus",
+  Grafana: "SiGrafana",
+  "New Relic": "SiNewrelic",
+  GitHub: "SiGithub",
+
+  OpenAI: "SiOpenai",
+  LangChain: "SiLangchain",
+};
+
+const fallbackIcons = {
+  Languages: Code2,
+  Frontend: Workflow,
+  Backend: Server,
+  Databases: Database,
+  "Cloud & DevOps": Cloud,
+  "AI Engineering": BrainCircuit,
+};
+
+const sectionVariants = {
   hidden: {},
-  show: {
-    transition: { staggerChildren: 0.14, delayChildren: 0.1 },
+  visible: {
+    transition: {
+      staggerChildren: 0.08,
+    },
   },
-}
+};
 
-const rowVariant = {
-  hidden: { opacity: 0, y: 16, filter: "blur(6px)" },
-  show: {
+const rowVariants = {
+  hidden: {
+    opacity: 0,
+    y: 10,
+  },
+  visible: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
+    transition: {
+      duration: 0.55,
+      ease,
+    },
   },
-}
+};
 
-const itemsContainer = {
+const badgeContainerVariants = {
   hidden: {},
-  show: {
-    transition: { staggerChildren: 0.05 },
+  visible: {
+    transition: {
+      staggerChildren: 0.025,
+    },
   },
-}
+};
 
-const itemVariant = {
-  hidden: { opacity: 0, y: 8, scale: 0.96 },
-  show: {
+const badgeVariants = {
+  hidden: {
+    opacity: 0,
+    y: 4,
+  },
+  visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const },
+    transition: {
+      duration: 0.3,
+      ease,
+    },
   },
-}
+};
 
-const Stack = () => {
+export default function Stack() {
+  const reduceMotion = useReducedMotion() ?? false;
+
   return (
-    <section className="container mx-auto max-w-2xl py-12">
-      <motion.h2
-        initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="font-serif text-[clamp(2.25rem,7vw,2.2rem)] font-semibold italic leading-none tracking-tight text-foreground"
-      >
-        Stack
-      </motion.h2>
-
+    <section
+      id="stack"
+      aria-labelledby="stack-heading"
+      className="mx-auto mt-7 w-full max-w-2xl min-w-0 pb-10 sm:mt-9 sm:pb-14"
+    >
+      {/* Section introduction */}
       <motion.div
-        variants={sectionContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: "-80px" }}
-        className="mt-8 flex flex-col divide-y divide-border border-t border-border"
+        initial={reduceMotion ? false : "hidden"}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={sectionVariants}
       >
-        {stack.map((group) => (
-          <motion.div
-            key={group.label}
-            variants={rowVariant}
-            className="flex flex-col gap-3 py-6 sm:flex-row sm:gap-6"
-          >
-            <div className="flex shrink-0 items-baseline gap-2 sm:w-40">
-              <span className="text-[11px] font-medium tracking-wide text-muted-foreground/50">
-                {group.index}
-              </span>
-              <span className="text-[13px] font-medium tracking-wide text-foreground">
-                {group.label}
-              </span>
-            </div>
+        <motion.div
+          variants={rowVariants}
+          className="mb-5 flex items-center gap-3"
+        >
+          <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-muted-foreground">
+            04
+          </span>
 
+          <span className="h-px w-7 bg-border" />
+
+          <span className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground">
+            TECH STACK
+          </span>
+        </motion.div>
+
+        <motion.h2
+          id="stack-heading"
+          variants={rowVariants}
+          className="text-[clamp(1.8rem,3.8vw,2.25rem)] font-medium leading-[1.15] tracking-[-0.05em] text-foreground"
+        >
+          Tools behind the work.
+        </motion.h2>
+
+        <motion.p
+          variants={rowVariants}
+          className="mt-3 max-w-[390px] text-[13px] leading-[1.8] text-muted-foreground sm:text-sm"
+        >
+          A considered toolkit for building interfaces, engineering systems,
+          and shipping reliable products.
+        </motion.p>
+      </motion.div>
+
+      {/* Technology categories */}
+      <motion.div
+        initial={reduceMotion ? false : "hidden"}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.08 }}
+        variants={sectionVariants}
+        className="mt-7 border-t border-border"
+      >
+        {stack.map((group) => {
+          const FallbackIcon =
+            fallbackIcons[group.label as keyof typeof fallbackIcons] ?? Code2;
+
+          return (
             <motion.div
-              variants={itemsContainer}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true }}
-              className="flex flex-wrap gap-2"
+              key={group.index}
+              variants={rowVariants}
+              className="group/row grid grid-cols-1 gap-2.5 border-b border-border/80 py-4 sm:grid-cols-[125px_minmax(0,1fr)] sm:gap-5 sm:py-[18px]"
             >
-              {group.items.map((tech) => (
-                <motion.div key={tech.name} variants={itemVariant} className="group relative">
-                  <a
-                    href={tech.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="tag-inner-shadow inline-flex items-center rounded-full border border-border bg-card px-3 py-1.5 text-[12.5px] font-medium tracking-wide text-muted-foreground transition-colors duration-200 group-hover:text-foreground"
-                  >
-                    {tech.name}
-                  </a>
+              {/* Category label */}
+              <div className="flex items-center gap-3 sm:block">
+                <span className="font-mono text-[10px] tabular-nums tracking-[0.08em] text-muted-foreground/50 transition-colors duration-300 group-hover/row:text-muted-foreground">
+                  {group.index}
+                </span>
 
-                  <span className="pointer-events-none absolute left-1/2 top-full z-20 mt-1.5 -translate-x-1/2 whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                    Visit {new URL(tech.href).hostname.replace("www.", "")}
-                  </span>
-                </motion.div>
-              ))}
+                <h3 className="text-[12px] font-semibold tracking-[-0.01em] text-foreground sm:mt-1.5 sm:text-[13px]">
+                  {group.label}
+                </h3>
+              </div>
+
+              {/* Technology badges */}
+              <motion.div
+                initial={reduceMotion ? false : "hidden"}
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.1 }}
+                variants={badgeContainerVariants}
+                className="flex min-w-0 flex-wrap items-center gap-1.5"
+              >
+                {group.items.map((tech) => {
+                  const Icon = technologyIconNames[tech.name]
+                    ? simpleIcons[technologyIconNames[tech.name]]
+                    : undefined;
+
+                  return (
+                    <motion.a
+                      key={tech.name}
+                      variants={badgeVariants}
+                      href={tech.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${tech.name} — opens in a new tab`}
+                      className="group/tech inline-flex min-h-[27px] items-center gap-1.5 rounded-[5px] border border-border/70 bg-card/50 px-2 py-1 text-[10.5px] font-medium leading-none text-muted-foreground transition-colors duration-200 hover:border-foreground/25 hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2"
+                    >
+                      {Icon ? (
+                        <Icon
+                          size={11}
+                          color="currentColor"
+                          aria-hidden="true"
+                          className="shrink-0 opacity-70 transition-opacity duration-200 group-hover/tech:opacity-100"
+                        />
+                      ) : (
+                        <FallbackIcon
+                          size={11}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                          className="shrink-0 opacity-65"
+                        />
+                      )}
+
+                      <span>{tech.name}</span>
+
+                      <ArrowUpRight
+                        size={9}
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                        className="ml-0.5 shrink-0 -translate-y-0.5 translate-x-0.5 opacity-0 transition-all duration-200 group-hover/tech:translate-x-0 group-hover/tech:translate-y-0 group-hover/tech:opacity-60"
+                      />
+                    </motion.a>
+                  );
+                })}
+              </motion.div>
             </motion.div>
-          </motion.div>
-        ))}
+          );
+        })}
       </motion.div>
     </section>
-  )
+  );
 }
-
-export default Stack

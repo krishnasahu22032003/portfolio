@@ -1,94 +1,153 @@
+
 "use client"
 
-import { motion } from "framer-motion"
+import { motion, useReducedMotion } from "framer-motion"
 import { ArrowUpRight } from "lucide-react"
 import { gears } from "@/lib/Gears"
 
-const sectionContainer = {
-    hidden: {},
-    show: {
-        transition: { staggerChildren: 0.08, delayChildren: 0.1 },
+const ease = [0.16, 1, 0.3, 1] as const
+
+const containerVariants = {
+  hidden: {},
+  show: {
+    transition: {
+      staggerChildren: 0.075,
+      delayChildren: 0.12,
     },
+  },
 }
 
-const fadeUp = {
-    hidden: { opacity: 0, y: 16, filter: "blur(6px)" },
-    show: {
-        opacity: 1,
-        y: 0,
-        filter: "blur(0px)",
-        transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] as const },
+const itemVariants = {
+  hidden: {
+    opacity: 0,
+    y: 14,
+  },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.65,
+      ease,
     },
+  },
 }
 
 const GearsPage = () => {
-    return (
-        <section className="container mx-auto max-w-2xl px-4 py-6">
-            <motion.h1
-                initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="font-serif text-[clamp(2.25rem,7vw,2.2rem)] font-semibold italic leading-none tracking-tight text-foreground"
-            >
-                Gears
-            </motion.h1>
+  const shouldReduceMotion = useReducedMotion()
 
-            <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                className="mt-3 text-[14px] leading-relaxed text-muted-foreground"
-            >
-                The hardware I use day to day for building, writing, and everything in between.
-            </motion.p>
+  return (
+    <section className="mx-auto w-full max-w-2xl min-w-0 pb-16 pt-6 sm:pb-20 sm:pt-8">
+      {/* Introduction */}
+      <motion.header
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: shouldReduceMotion ? 0 : 0.65,
+          ease,
+        }}
+      >
+        <h1 className="text-[clamp(1.8rem,3.8vw,2.25rem)] font-medium leading-[1.15] tracking-[-0.05em] text-foreground">
+          Gear.
+        </h1>
 
-            <motion.div
-                variants={sectionContainer}
-                initial="hidden"
-                animate="show"
-                className="mt-12 flex flex-col"
-            >
-                {gears.map((gear, index) => (
-                    <motion.div
-                        key={gear.name}
-                        variants={fadeUp}
-                        className={`py-7 ${index !== gears.length - 1 ? "border-b border-border" : ""
-                            } ${index === 0 ? "border-t border-border" : ""}`}
-                    >
-                        <div className="flex items-start justify-between gap-4">
-                            <div className="flex flex-col items-start gap-1.5 text-left">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-[12px] font-medium tracking-wide text-muted-foreground">
-                                        {gear.category}
-                                    </span>
-                                    <span className="text-[12px] text-muted-foreground/60">
-                                        {gear.spec}
-                                    </span>
-                                </div>
+        <p className="mt-3 max-w-[390px] text-[13px] leading-[1.8] text-muted-foreground sm:text-sm">
+          The tools and hardware I use to build, experiment, and get things
+          done.
+        </p>
+      </motion.header>
 
-                                <h2 className="font-serif text-[19px] font-semibold italic tracking-tight text-foreground">
-                                    {gear.name}
-                                </h2>
+      {/* Gear list */}
+      <motion.div
+        variants={containerVariants}
+        initial={shouldReduceMotion ? false : "hidden"}
+        animate="show"
+        className="mt-10 sm:mt-12"
+      >
+        {gears.map((gear, index) => (
+          <motion.article
+            key={gear.name}
+            variants={itemVariants}
+            className="group border-t border-border py-5 sm:py-6"
+          >
+            <div className="flex items-start justify-between gap-4 sm:gap-6">
+              <div className="min-w-0 flex-1">
+                {/* Metadata */}
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    {gear.category}
+                  </span>
 
-                                <p className="max-w-md text-[13.5px] leading-relaxed text-muted-foreground">
-                                    {gear.description}
-                                </p>
-                            </div>
-                            <a
+                  {gear.spec && (
+                    <>
+                      <span className="text-[10px] text-muted-foreground/40">
+                        /
+                      </span>
+                      <span className="text-[11px] text-muted-foreground/65">
+                        {gear.spec}
+                      </span>
+                    </>
+                  )}
+                </div>
 
-                                href={gear.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center text-muted-foreground transition-transform duration-200 ease-out hover:scale-110 hover:text-foreground"
-                            >
-                                <ArrowUpRight className="h-3.5 w-3.5" />
-                            </a>
-                        </div>
-                    </motion.div>
-                ))}
-            </motion.div>
-        </section>
-    )
+                {/* Gear name */}
+                <h2 className="mt-2 text-[16px] font-medium leading-snug tracking-[-0.025em] text-foreground transition-opacity duration-300 group-hover:opacity-75 sm:text-[17px]">
+                  {gear.name}
+                </h2>
+
+                {/* Description */}
+                <p className="mt-2 max-w-[480px] text-[13px] leading-[1.8] text-muted-foreground">
+                  {gear.description}
+                </p>
+              </div>
+
+              {/* External link */}
+              <a
+                href={gear.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View ${gear.name} (opens in a new tab)`}
+                className="
+                  mt-0.5 inline-flex h-8 w-8 shrink-0
+                  items-center justify-center rounded-full
+                  text-muted-foreground
+                  transition-[background-color,color]
+                  duration-200
+                  hover:bg-secondary/70
+                  hover:text-foreground
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-ring
+                  focus-visible:ring-offset-2
+                  focus-visible:ring-offset-background
+                "
+              >
+                <ArrowUpRight
+                  size={15}
+                  strokeWidth={1.6}
+                  className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+            </div>
+          </motion.article>
+        ))}
+      </motion.div>
+
+      {/* Closing detail */}
+      <motion.p
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: shouldReduceMotion ? 0 : 0.55,
+          delay: shouldReduceMotion ? 0 : 0.25,
+          ease,
+        }}
+        className="mt-7 border-t border-border pt-5 text-[12px] leading-[1.8] text-muted-foreground"
+      >
+        Good tools stay out of the way and let you focus on the work.
+      </motion.p>
+    </section>
+  )
 }
 
 export default GearsPage

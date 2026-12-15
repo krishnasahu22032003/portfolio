@@ -1,84 +1,150 @@
-"use client"
 
-import { motion } from "framer-motion"
-import { ArrowUpRight, ChevronDown } from "lucide-react"
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "next-view-transitions";
-import { blogs } from "@/lib/Blog"
+import { blogs } from "@/lib/Blog";
 
-const sectionContainer = {
+const ease = [0.16, 1, 0.3, 1] as const;
+
+const sectionVariants = {
   hidden: {},
-  show: {
-    transition: { staggerChildren: 0.12, delayChildren: 0.1 },
+  visible: {
+    transition: {
+      staggerChildren: 0.09,
+    },
   },
-}
+};
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 16, filter: "blur(6px)" },
-  show: {
+  hidden: {
+    opacity: 0,
+    y: 10,
+  },
+  visible: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
+    transition: {
+      duration: 0.6,
+      ease,
+    },
   },
-}
+};
 
-const Blog = () => {
+export default function Blog() {
+  const reduceMotion = useReducedMotion() ?? false;
+
   return (
-    <section className="container mx-auto max-w-2xl py-8">
-      <motion.h2
-        initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="font-serif text-[clamp(2.25rem,7vw,2.2rem)] font-semibold italic leading-none tracking-tight text-foreground"
-      >
-        Blogs
-      </motion.h2>
-
+    <section
+      id="writing"
+      aria-labelledby="writing-heading"
+      className="mx-auto mt-7 w-full max-w-2xl min-w-0 pb-10 sm:mt-9 sm:pb-14"
+    >
+      {/* Section introduction */}
       <motion.div
-        variants={sectionContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: "-80px" }}
-        className="mt-8 border-t border-border"
+        initial={reduceMotion ? false : "hidden"}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.25 }}
+        variants={sectionVariants}
+      >
+        <motion.div
+          variants={fadeUp}
+          className="mb-5 flex items-center gap-3"
+        >
+          <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-muted-foreground">
+            06
+          </span>
+
+          <span className="h-px w-7 bg-border" />
+
+          <span className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground">
+            WRITING
+          </span>
+        </motion.div>
+
+        <motion.h2
+          id="writing-heading"
+          variants={fadeUp}
+          className="text-[clamp(1.8rem,3.8vw,2.25rem)] font-medium leading-[1.15] tracking-[-0.05em] text-foreground"
+        >
+          Thoughts in progress.
+        </motion.h2>
+
+        <motion.p
+          variants={fadeUp}
+          className="mt-3 max-w-[390px] text-[13px] leading-[1.8] text-muted-foreground sm:text-sm"
+        >
+          Notes on engineering, things I've learned, and ideas worth sharing.
+        </motion.p>
+      </motion.div>
+
+      {/* Articles */}
+      <motion.div
+        initial={reduceMotion ? false : "hidden"}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.1 }}
+        variants={sectionVariants}
+        className="mt-7 border-t border-border"
       >
         {blogs.map((blog) => (
-          <motion.div
+          <motion.article
             key={blog.slug}
             variants={fadeUp}
-            className="flex flex-col gap-4 border-b border-border py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+            className="group border-b border-border/80 py-5 sm:py-[22px]"
           >
-            <div className="flex flex-col gap-1.5">
-              <h3 className="text-[15px] font-semibold leading-snug tracking-tight text-foreground">
-                {blog.title}
-              </h3>
-              <p className="text-[13px] leading-relaxed text-muted-foreground">
-                {blog.description}
-              </p>
-            </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-[14px] font-semibold leading-snug tracking-[-0.02em] text-foreground transition-opacity duration-200 group-hover:opacity-70 sm:text-[15px]">
+                  <Link
+                    href={`/blogs/${blog.slug}`}
+                    className="outline-none focus-visible:underline focus-visible:underline-offset-4"
+                  >
+                    {blog.title}
+                  </Link>
+                </h3>
 
-            <Link
-              href={`/blogs/${blog.slug}`}
-              className="btn-inner-shadow inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-4 py-1.5 text-[12px] font-medium tracking-wide text-foreground transition-opacity duration-200 hover:opacity-80"
-            >
-              Read post
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </motion.div>
+                <p className="mt-1.5 max-w-[490px] text-[12px] leading-[1.8] text-muted-foreground sm:text-[13px]">
+                  {blog.description}
+                </p>
+              </div>
+
+              <Link
+                href={`/blogs/${blog.slug}`}
+                aria-label={`Read ${blog.title}`}
+                className="group/link inline-flex w-fit shrink-0 items-center gap-1.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4"
+              >
+                Read article
+
+                <ArrowUpRight
+                  size={12}
+                  strokeWidth={1.8}
+                  className="transition-transform duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
+                />
+              </Link>
+            </div>
+          </motion.article>
         ))}
 
-        <motion.div variants={fadeUp} className="flex justify-center py-8">
+        {/* All articles */}
+        <motion.div
+          variants={fadeUp}
+          className="flex justify-center pt-7"
+        >
           <Link
             href="/blogs"
-            className="btn-inner-shadow inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-5 py-2 text-[13px] font-medium tracking-wide text-foreground transition-opacity duration-200 hover:opacity-80"
+            className="group inline-flex items-center gap-2 border-b border-border pb-1.5 text-[11px] font-medium tracking-wide text-muted-foreground transition-colors duration-200 hover:border-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4"
           >
-            View more
-            <ChevronDown className="h-3.5 w-3.5" />
+            Explore all writing
+
+            <ArrowUpRight
+              size={12}
+              strokeWidth={1.8}
+              className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
           </Link>
         </motion.div>
       </motion.div>
     </section>
-  )
+  );
 }
-
-export default Blog

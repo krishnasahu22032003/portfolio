@@ -1,19 +1,20 @@
+
 export type WorkExperienceItem = {
-  company: string
-  subtitle: string
-  duration: string
-  location: string
-  current: boolean
-  role: string
-  points: string[][]
-  tags: string[]
-}
+  company: string;
+  subtitle: string;
+  duration: string;
+  location: string;
+  current: boolean;
+  role: string;
+  points: string[][];
+  tags: string[];
+};
 
 export const workExperience: WorkExperienceItem[] = [
   {
     company: "Carbon Crunch",
     subtitle: "Carbon Crunch",
-    duration: "Jul 2026 \u2013 Present",
+    duration: "Jul 2026 – Present",
     location: "Noida",
     current: true,
     role: "Software Engineer",
@@ -72,8 +73,8 @@ export const workExperience: WorkExperienceItem[] = [
   },
   {
     company: "InlighnX Global",
-    subtitle: "Inlighn Tech",
-    duration: "May 2025 \u2013 Jun 2026",
+    subtitle: "",
+    duration: "May 2025 – Jun 2026",
     location: "Remote",
     current: false,
     role: "Full Stack Developer",
@@ -126,4 +127,4 @@ export const workExperience: WorkExperienceItem[] = [
       "System Design",
     ],
   },
-]
+];

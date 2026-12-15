@@ -1,251 +1,312 @@
-"use client"
 
-import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { ChevronDown } from "lucide-react"
-import { Link } from "next-view-transitions"
-import { workExperience } from "@/lib/WorkExperience"
+"use client";
 
-const sectionContainer = {
+import { useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { Link } from "next-view-transitions";
+import { workExperience } from "@/lib/WorkExperience";
+
+const ease = [0.16, 1, 0.3, 1] as const;
+
+const entryVariants = {
+  hidden: {
+    opacity: 0,
+    y: 16,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.7,
+      ease,
+    },
+  },
+};
+
+const listVariants = {
   hidden: {},
-  show: {
-    transition: { staggerChildren: 0.12, delayChildren: 0.1 },
+  visible: {
+    transition: {
+      staggerChildren: 0.075,
+    },
   },
-}
+};
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 16, filter: "blur(6px)" },
-  show: {
+const pointVariants = {
+  hidden: {
+    opacity: 0,
+    x: -8,
+  },
+  visible: {
     opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
+    x: 0,
+    transition: {
+      duration: 0.45,
+      ease,
+    },
   },
-}
+};
 
-const listContainer = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.06 },
-  },
-}
+export default function Experience() {
+  const reduceMotion = useReducedMotion() ?? false;
 
-const pointVariant = {
-  hidden: { opacity: 0, y: 10 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const },
-  },
-}
+  const initialIndex = Math.max(
+    0,
+    workExperience.findIndex((item) => item.current)
+  );
 
-const tagVariant = {
-  hidden: { opacity: 0, y: 8, scale: 0.95 },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] as const },
-  },
-}
+  const [openIndex, setOpenIndex] = useState<number | null>(
+    initialIndex
+  );
 
-const Experience = () => {
-  const [open, setOpen] = useState(true)
-  const current = workExperience?.[0]
-  const preview = workExperience?.[1]
-
-  if (!current) return null
+  if (!workExperience.length) return null;
 
   return (
-    <section className="container mx-auto max-w-2xl px-4 py-8 sm:px-0">
-      <motion.h2
-        initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="font-serif text-[clamp(2.25rem,7vw,2.2rem)] font-semibold italic leading-none tracking-tight text-foreground"
-      >
-        Experience
-      </motion.h2>
-
+    <section
+      id="experience"
+      aria-labelledby="experience-heading"
+      className="mx-auto mt-8 w-full max-w-2xl min-w-0 pb-10 sm:mt-10 sm:pb-14"
+    >
+      {/* Section heading */}
       <motion.div
-        variants={sectionContainer}
         initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: "-80px" }}
-        className="mt-8 border-t border-border"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.35 }}
+        variants={{
+          hidden: {},
+          visible: {
+            transition: {
+              staggerChildren: reduceMotion ? 0 : 0.1,
+            },
+          },
+        }}
       >
-        <motion.div variants={fadeUp} className="border-b border-border py-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[15px] font-semibold tracking-tight text-foreground">
-                {current.company}
-              </span>
-              <span className="text-[12px] text-muted-foreground">
-                {current.subtitle}
-              </span>
-            </div>
+        <motion.div
+          variants={entryVariants}
+          className="mb-5 flex items-center gap-3"
+        >
+          <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-muted-foreground">
+            03
+          </span>
 
-            <div className="flex flex-col gap-1 sm:items-end sm:text-right">
-              <span className="text-[12px] text-muted-foreground">
-                {current.duration}
-              </span>
-              <span className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-muted-foreground">
-                {current.location}
-                {current.current && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                )}
-              </span>
-            </div>
-          </div>
+          <span className="h-px w-7 bg-border" />
 
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            className="mt-4 flex w-full items-center justify-between gap-4 text-left"
-          >
-            <span className="text-[13px] font-medium tracking-wide text-foreground">
-              {current.role}
-            </span>
-            <ChevronDown
-              className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 ${
-                open ? "rotate-180" : "rotate-0"
-              }`}
-            />
-          </button>
-
-          <AnimatePresence initial={false}>
-            {open && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="overflow-hidden"
-              >
-                <motion.ul
-                  variants={listContainer}
-                  initial="hidden"
-                  animate="show"
-                  className="mt-4 flex flex-col gap-2.5"
-                >
-                  {current.points.map((point, i) => (
-                    <motion.li
-                      key={i}
-                      variants={pointVariant}
-                      className="flex gap-2.5 text-[14px] leading-relaxed text-muted-foreground"
-                    >
-                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/40" />
-                      <span>
-                        {point.map((part, j) =>
-                          j === 1 ? (
-                            <span key={j} className="font-semibold text-foreground">
-                              {part}
-                            </span>
-                          ) : (
-                            <span key={j}>{part}</span>
-                          )
-                        )}
-                      </span>
-                    </motion.li>
-                  ))}
-                </motion.ul>
-
-                <motion.div
-                  variants={listContainer}
-                  initial="hidden"
-                  animate="show"
-                  className="mt-5 flex flex-wrap gap-2"
-                >
-                  {current.tags.map((tag) => (
-                    <motion.span
-                      key={tag}
-                      variants={tagVariant}
-                      className="tag-inner-shadow rounded-full border border-border bg-card px-3 py-1.5 text-[12px] font-medium tracking-wide text-muted-foreground"
-                    >
-                      {tag}
-                    </motion.span>
-                  ))}
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <span className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground">
+            EXPERIENCE
+          </span>
         </motion.div>
 
-        {preview && (
-          <motion.div variants={fadeUp}>
-            <Link
-              href="/work"
-              className="group relative block overflow-hidden border-b border-border py-6"
+        <motion.h2
+          id="experience-heading"
+          variants={entryVariants}
+          className="text-[clamp(1.8rem,3.8vw,2.25rem)] font-medium leading-[1.15] tracking-[-0.05em] text-foreground"
+        >
+          Where I've worked.
+        </motion.h2>
+      </motion.div>
+
+      {/* Experience timeline */}
+      <div className="relative mt-8">
+        {workExperience.map((item, index) => {
+          const isOpen = openIndex === index;
+          const detailsId = `experience-details-${index}`;
+
+          return (
+            <motion.article
+              key={`${item.company}-${item.duration}`}
+              layout={!reduceMotion}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.12 }}
+              variants={entryVariants}
+              className="relative border-t border-border"
             >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[15px] font-semibold tracking-tight text-foreground/70">
-                    {preview.company}
-                  </span>
-                  <span className="text-[12px] text-muted-foreground">
-                    {preview.subtitle}
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-1 sm:items-end sm:text-right">
-                  <span className="text-[12px] text-muted-foreground">
-                    {preview.duration}
-                  </span>
-                  <span className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-muted-foreground">
-                    {preview.location}
-                    {preview.current && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    )}
-                  </span>
-                </div>
-              </div>
-
-              <div className="relative mt-4 max-h-[92px] overflow-hidden">
-                <span className="block text-[13px] font-medium tracking-wide text-foreground/70">
-                  {preview.role}
-                </span>
-
-                <ul className="mt-4 flex flex-col gap-2.5">
-                  {preview.points.slice(0, 2).map((point, i) => (
-                    <li
-                      key={i}
-                      className="flex gap-2.5 text-[14px] leading-relaxed text-muted-foreground"
+              {/* Experience header */}
+              <motion.button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={detailsId}
+                onClick={() =>
+                  setOpenIndex(isOpen ? null : index)
+                }
+                whileTap={reduceMotion ? undefined : { scale: 0.995 }}
+                className="group w-full cursor-pointer py-6 text-left outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4"
+              >
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                  {/* Company and role */}
+                  <div className="min-w-0">
+                    <h3
+                      className={`text-[16px] font-semibold tracking-[-0.025em] transition-colors duration-300 ${
+                        isOpen
+                          ? "text-foreground"
+                          : "text-foreground/80 group-hover:text-foreground"
+                      }`}
                     >
-                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/40" />
-                      <span>
-                        {point.map((part, j) =>
-                          j === 1 ? (
-                            <span key={j} className="font-semibold text-foreground/70">
-                              {part}
+                      {item.company}
+                    </h3>
+
+                    <p className="mt-1 text-[13px] font-medium tracking-[-0.01em] text-foreground/90">
+                      {item.role}
+                    </p>
+                  </div>
+
+                  {/* Date and location */}
+                  <div className="flex shrink-0 flex-row flex-wrap items-center gap-x-3 gap-y-1 sm:flex-col sm:items-end sm:gap-1">
+                    <span className="text-[11px] tabular-nums text-muted-foreground">
+                      {item.duration}
+                    </span>
+
+                    <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      {item.location}
+
+                      {item.current && (
+                        <span
+                          aria-label="Currently working here"
+                          className="relative flex h-1.5 w-1.5"
+                        >
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:animate-none" />
+                          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Expand interaction */}
+                <div className="mt-5 flex items-center justify-between">
+                  <span className="text-[11px] font-medium tracking-wide text-muted-foreground transition-colors duration-300 group-hover:text-foreground">
+                    {isOpen ? "Hide details" : "Explore role"}
+                  </span>
+
+                  <span
+                    className={`flex h-7 w-7 items-center justify-center rounded-full border border-border transition-all duration-300 ${
+                      isOpen
+                        ? "rotate-180 bg-foreground text-background"
+                        : "text-muted-foreground group-hover:border-foreground/40 group-hover:text-foreground"
+                    }`}
+                  >
+                    <ArrowDown size={13} strokeWidth={1.7} />
+                  </span>
+                </div>
+              </motion.button>
+
+              {/* Expandable details */}
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    id={detailsId}
+                    key="details"
+                    initial={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { height: 0, opacity: 0 }
+                    }
+                    animate={{
+                      height: "auto",
+                      opacity: 1,
+                    }}
+                    exit={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { height: 0, opacity: 0 }
+                    }
+                    transition={{
+                      duration: reduceMotion ? 0 : 0.45,
+                      ease,
+                    }}
+                    className="overflow-hidden"
+                  >
+                    <div className="border-t border-border/70 pb-7 pt-5">
+                      <motion.ul
+                        variants={listVariants}
+                        initial="hidden"
+                        animate="visible"
+                        className="flex flex-col gap-4"
+                      >
+                        {item.points.map((point, pointIndex) => (
+                          <motion.li
+                            key={`${index}-${pointIndex}`}
+                            variants={pointVariants}
+                            className="group/point flex gap-3 text-[13px] leading-[1.8] text-muted-foreground sm:text-[13.5px]"
+                          >
+                            <span className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-muted-foreground/40 transition-colors duration-300 group-hover/point:bg-foreground" />
+
+                            <span className="min-w-0">
+                              {point.map((part, partIndex) =>
+                                partIndex === 1 ? (
+                                  <span
+                                    key={partIndex}
+                                    className="font-semibold text-foreground"
+                                  >
+                                    {part}
+                                  </span>
+                                ) : (
+                                  <span key={partIndex}>
+                                    {part}
+                                  </span>
+                                )
+                              )}
                             </span>
-                          ) : (
-                            <span key={j}>{part}</span>
-                          )
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                          </motion.li>
+                        ))}
+                      </motion.ul>
 
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background via-background/90 to-transparent" />
-              </div>
-            </Link>
-          </motion.div>
-        )}
+                      {/* Technologies */}
+                      <div className="mt-7 border-t border-border/60 pt-4">
+                        <p className="font-mono text-[9px] tracking-[0.15em] text-muted-foreground">
+                          TECHNOLOGIES
+                        </p>
 
-        <motion.div variants={fadeUp} className="flex justify-center py-8">
-          <Link
-            href="/work"
-            className="btn-inner-shadow inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-5 py-2 text-[13px] font-medium tracking-wide text-foreground transition-opacity duration-200 hover:opacity-80"
-          >
-            View more
-            <ChevronDown className="h-3.5 w-3.5" />
-          </Link>
-        </motion.div>
+                        <p className="mt-2 text-[11px] leading-[1.9] text-muted-foreground">
+                          {item.tags.map((tag, tagIndex) => (
+                            <span key={tag}>
+                              {tag}
+                              {tagIndex !== item.tags.length - 1 && (
+                                <span className="mx-2 text-border">
+                                  /
+                                </span>
+                              )}
+                            </span>
+                          ))}
+                        </p>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.article>
+          );
+        })}
+
+        <div className="border-t border-border" />
+      </div>
+
+      {/* Full experience link */}
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.5 }}
+        variants={entryVariants}
+        className="mt-8 flex justify-center"
+      >
+        <Link
+          href="/work"
+          className="group inline-flex items-center gap-2 border-b border-border pb-1.5 text-[12px] font-medium tracking-wide text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-foreground"
+        >
+          View full experience
+
+          <ArrowUpRight
+            size={14}
+            strokeWidth={1.7}
+            className="transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+          />
+        </Link>
       </motion.div>
     </section>
-  )
+  );
 }
-
-export default Experience

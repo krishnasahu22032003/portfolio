@@ -1,149 +1,103 @@
-"use client"
 
-import { useEffect, useState } from "react"
-import { motion } from "framer-motion"
+"use client";
 
-const stats = [
-  { value: "12+", label: "Production Products" },
-  { value: "10+", label: "Frontend Projects" },
-  { value: "2+", label: "Years Experience" },
-]
+import type { ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
-const paragraphs = [
-  [
-    "I'm a full stack developer and software engineer with ",
-    { highlight: "2+ years" },
-    " of experience designing and shipping software end to end.",
-  ],
-  [
-    "I've built ",
-    { highlight: "12+ production-grade products" },
-    " and ",
-    { highlight: "15+ frontend projects" },
-    ", working across the stack from interface to infrastructure.",
-  ],
-  [
-    "My focus lies in distributed systems and system design, building architectures that stay fast and reliable under real-world scale.",
-  ],
-  [
-    "Along the way I've picked up a wide range of modern tools, always favoring the ones that let me move deliberately, not just quickly.",
-  ],
-]
+const ease = [0.16, 1, 0.3, 1] as const;
 
-const getGreeting = (hour: number) => {
-  if (hour < 12) return "Good morning"
-  if (hour < 17) return "Good afternoon"
-  return "Good evening"
+function Highlight({ children }: { children: ReactNode }) {
+  return (
+    <span
+      className="
+        inline-block whitespace-nowrap font-medium text-foreground
+        transition-[transform,opacity] duration-300
+        ease-[cubic-bezier(0.16,1,0.3,1)]
+        hover:-translate-y-px hover:opacity-75
+        motion-reduce:transform-none motion-reduce:transition-none
+      "
+    >
+      {children}
+    </span>
+  );
 }
 
-const container = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.045 },
-  },
-}
+export default function AboutSection() {
+  const reduceMotion = useReducedMotion() ?? false;
 
-const letterVariant = {
-  hidden: { opacity: 0, y: 24, filter: "blur(12px)" },
-  show: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] as const},
-  },
-}
-
-const paraContainer = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.18, delayChildren: 0.7 },
-  },
-}
-
-const lineVariant = {
-  hidden: { opacity: 0, y: 14, filter: "blur(6px)" },
-  show: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const  },
-  },
-}
-
-const statsContainer = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.1, delayChildren: 1.6 },
-  },
-}
-
-const statVariant = {
-  hidden: { opacity: 0, y: 16, scale: 0.94 },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] as const },
-  },
-}
-
-const About = () => {
-  const [greeting, setGreeting] = useState("")
-
-  useEffect(() => {
-    setGreeting(getGreeting(new Date().getHours()))
-  }, [])
-
-  const letters = greeting.split("")
+  const reveal = {
+    hidden: {
+      opacity: 0,
+      y: reduceMotion ? 0 : 12,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: reduceMotion ? 0 : 0.7,
+        ease,
+      },
+    },
+  };
 
   return (
-    <section className="container mx-auto max-w-2xl ">
-      <motion.h1
-        variants={container}
-        initial="hidden"
-        animate={greeting ? "show" : "hidden"}
-        className="font-serif text-[clamp(2.25rem,7vw,2.2rem)] font-semibold italic leading-[1.05] tracking-tight text-foreground"
-      >
-        {letters.map((letter, i) => (
-          <motion.span
-            key={i}
-            variants={letterVariant}
-            className="inline-block"
-          >
-            {letter === " " ? "\u00A0" : letter}
-          </motion.span>
-        ))}
-      </motion.h1>
-
+    <section
+      id="about"
+      aria-labelledby="about-heading"
+      className="mx-auto mt-10 w-full max-w-2xl min-w-0 pb-3 sm:pb-4"
+    >
       <motion.div
-        variants={paraContainer}
         initial="hidden"
-        animate="show"
-        className="mt-6 flex max-w-xl flex-col gap-3"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        variants={{
+          hidden: {},
+          visible: {
+            transition: {
+              staggerChildren: reduceMotion ? 0 : 0.12,
+            },
+          },
+        }}
       >
-        {paragraphs.map((line, i) => (
-          <motion.p
-            key={i}
-            variants={lineVariant}
-            className="text-[15px] leading-relaxed text-muted-foreground sm:text-base"
-          >
-            {line.map((part, j) =>
-              typeof part === "string" ? (
-                <span key={j}>{part}</span>
-              ) : (
-                <span
-                  key={j}
-                  className="font-semibold text-foreground"
-                >
-                  {part.highlight}
-                </span>
-              )
-            )}
-          </motion.p>
-        ))}
+        {/* Section identifier */}
+        <motion.div
+          variants={reveal}
+          className="mb-6 flex items-center gap-3"
+        >
+          <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-muted-foreground">
+            01
+          </span>
+
+          <span className="h-px w-7 bg-border" />
+
+          <span className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground">
+            ABOUT
+          </span>
+        </motion.div>
+
+        {/* Main heading */}
+        <motion.h2
+          id="about-heading"
+          variants={reveal}
+          className="max-w-full text-[clamp(1.8rem,3.8vw,2.25rem)] font-medium leading-[1.15] tracking-[-0.05em] text-foreground"
+        >
+          I build thoughtful software.
+        </motion.h2>
+
+        {/* Description */}
+        <motion.p
+          variants={reveal}
+          className="mt-5 max-w-[672px] text-[15px] leading-[1.85] text-muted-foreground sm:text-base sm:leading-[1.9]"
+        >
+          From interfaces to backend systems and infrastructure, I care about
+          building software that works beautifully and scales reliably.
+          I've shipped{" "}
+          <Highlight>12+ products</Highlight>, built{" "}
+          <Highlight>15+ frontend projects</Highlight>, and bring{" "}
+          <Highlight>2+ years of experience</Highlight> turning ideas into
+          production-ready products.
+        </motion.p>
       </motion.div>
     </section>
-  )
+  );
 }
-
-export default About

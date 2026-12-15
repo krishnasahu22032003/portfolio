@@ -102,27 +102,33 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-        <ViewTransitions>
+ 
+return (
+  <ViewTransitions>
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistMono.variable} h-full antialiased`}
+      className={geistMono.variable}
     >
-      <body className="min-h-full flex flex-col font-body">
-        <StructuredData/>
-        <ThemeProvider>
-            <SmoothScroll />
-         <Header/>
-          <main className="flex-1 px-4">
-            {children}
-<GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID!}/>
-          </main>
-          <Quotes/>
-          <Footer/>
-        </ThemeProvider>
-      </body>
+   <body className="flex min-h-screen flex-col font-body">
+  <StructuredData />
+
+  <ThemeProvider>
+    <SmoothScroll />
+    <Header />
+
+    <main className="flex-1 px-4">
+      {children}
+    </main>
+
+    <Quotes />
+    <Footer />
+  </ThemeProvider>
+
+  <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID!} />
+</body>
     </html>
-    </ViewTransitions>
-  );
+  </ViewTransitions>
+);
+
 }

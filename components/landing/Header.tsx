@@ -1,8 +1,10 @@
+
 "use client"
 
-import { Link } from "next-view-transitions";
+import { Link } from "next-view-transitions"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Menu, X } from "lucide-react"
 import { ThemeToggle } from "../ui/theme-toggle"
 import { MusicToggle } from "../ui/MusicToggle"
@@ -11,58 +13,98 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
   { href: "/work", label: "Work" },
-  { href: "/blogs", label: "Blogs" },
+  { href: "/blogs", label: "Writing" },
 ]
+
+const easing = [0.16, 1, 0.3, 1] as const
 
 const Header = () => {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     setOpen(false)
   }, [pathname])
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : ""
+    if (!open) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+
     return () => {
-      document.body.style.overflow = ""
+      document.body.style.overflow = previousOverflow
     }
   }, [open])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
+    const updateScroll = () => {
+      setScrolled(window.scrollY > 12)
+    }
+
+    updateScroll()
+
+    window.addEventListener("scroll", updateScroll, {
+      passive: true,
+    })
+
+    return () => window.removeEventListener("scroll", updateScroll)
   }, [])
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false)
+    }
+
+    window.addEventListener("keydown", handleEscape)
+
+    return () => window.removeEventListener("keydown", handleEscape)
+  }, [])
+
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/"
+    return pathname === href || pathname.startsWith(`${href}/`)
+  }
+
+  const containerClass =
+    "mx-auto w-full max-w-[704px] px-4"
 
   return (
     <header
       className={`
-        sticky top-0 z-50 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
+        sticky top-0 z-50 border-b
+        transition-[background-color,border-color] duration-500
         ${
           scrolled
-            ? "bg-background/80 backdrop-blur-xl shadow-[0_1px_0_0_rgba(0,0,0,0.04)] dark:shadow-[0_1px_0_0_rgba(255,255,255,0.03)]"
-            : "bg-background/40 backdrop-blur-md"
+            ? "border-border/70 bg-background/85 backdrop-blur-xl"
+            : "border-transparent bg-background/70 backdrop-blur-md"
         }
       `}
     >
-      <nav className="container max-w-2xl mx-auto h-16 px-4 flex items-center justify-between">
-        <ul className="hidden sm:flex items-center gap-8">
+      <nav
+        aria-label="Main navigation"
+        className={`${containerClass} flex h-[60px] items-center justify-between`}
+      >
+        {/* Desktop navigation */}
+        <ul className="hidden items-center gap-7 sm:flex">
           {links.map((link) => {
-            const active = pathname === link.href
+            const active = isActive(link.href)
+
             return (
               <li key={link.href}>
                 <Link
                   href={link.href}
+                  aria-current={active ? "page" : undefined}
                   className={`
-                    flex items-center py-1.5 rounded-full text-[13px] font-medium tracking-wide
-                    transition-all duration-300 ease-out 
+                    flex items-center py-2
+                    text-[12px] font-medium tracking-[0.01em]
+                    transition-colors duration-200
                     ${
                       active
-                        ? "text-foreground "
-                        : "text-muted-foreground"
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground/75"
                     }
                   `}
                 >
@@ -73,82 +115,111 @@ const Header = () => {
           })}
         </ul>
 
+        {/* Mobile menu trigger */}
         <button
           type="button"
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={open ? "Close navigation" : "Open navigation"}
           aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
+          aria-controls="mobile-navigation"
+          onClick={() => setOpen((current) => !current)}
           className="
-            relative flex h-9 w-9 items-center justify-center rounded-full sm:hidden
-            text-foreground transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
-            hover:opacity-60 active:scale-90 dark:hover:opacity-70 dark:active:scale-95
+            relative inline-flex h-9 w-9 shrink-0
+            items-center justify-center rounded-full
+            text-foreground transition-colors duration-200
+            hover:bg-secondary/70
+            active:bg-secondary
+            focus-visible:outline-none focus-visible:ring-2
+            focus-visible:ring-ring
+            sm:hidden
           "
         >
           <Menu
-            strokeWidth={1.25}
-            className={`
-              absolute h-4 w-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
-              ${open ? "rotate-45 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}
-            `}
+            className={`absolute h-[17px] w-[17px] transition-all duration-300 ${
+              open
+                ? "rotate-45 scale-75 opacity-0"
+                : "rotate-0 scale-100 opacity-100"
+            }`}
+            strokeWidth={1.5}
           />
+
           <X
-            strokeWidth={1.25}
-            className={`
-              absolute h-4 w-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
-              ${open ? "rotate-0 scale-100 opacity-100" : "-rotate-45 scale-0 opacity-0"}
-            `}
+            className={`absolute h-[17px] w-[17px] transition-all duration-300 ${
+              open
+                ? "rotate-0 scale-100 opacity-100"
+                : "-rotate-45 scale-75 opacity-0"
+            }`}
+            strokeWidth={1.5}
           />
         </button>
 
-        <div className="flex items-center gap-1">
-          <div className="transition-opacity duration-300 hover:opacity-60 dark:hover:opacity-70">
-            <MusicToggle />
-          </div>
-          <div className="transition-opacity duration-300 hover:opacity-60 dark:hover:opacity-70">
-            <ThemeToggle />
-          </div>
+        {/* Utilities */}
+        <div className="ml-auto flex items-center gap-1 sm:ml-0">
+          <MusicToggle />
+          <ThemeToggle />
         </div>
       </nav>
 
-      <div
-        className={`
-          sm:hidden overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
-          ${open ? "max-h-64 opacity-100" : "max-h-0 opacity-0"}
-        `}
-      >
-        <ul className="container max-w-2xl mx-auto px-4 pb-4 pt-1 flex flex-col gap-0.5">
-          {links.map((link, i) => {
-            const active = pathname === link.href
-            return (
-              <li
-                key={link.href}
-                className={`
-                  transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
-                  ${open ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}
-                `}
-                style={{ transitionDelay: open ? `${i * 10}ms` : "0ms" }}
-              >
-                <Link
-                  href={link.href}
-                  className={`
-                    flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-sm font-medium tracking-wide
-                    transition-colors duration-300
-                    ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}
-                  `}
-                >
-                  <span
-                    className={`
-                      h-1 w-1 rounded-full bg-foreground transition-opacity duration-300
-                      ${active ? "opacity-100" : "opacity-0"}
-                    `}
-                  />
-                  {link.label}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
+      {/* Mobile navigation */}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id="mobile-navigation"
+            initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.4,
+              ease: easing,
+            }}
+            className="overflow-hidden border-t border-border/70 sm:hidden"
+          >
+            <ul
+              className={`${containerClass} flex flex-col py-3`}
+            >
+              {links.map((link, index) => {
+                const active = isActive(link.href)
+
+                return (
+                  <motion.li
+                    key={link.href}
+                    initial={reduceMotion ? false : { opacity: 0, y: 7 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: reduceMotion ? 0 : 0.3,
+                      delay: reduceMotion ? 0 : index * 0.045,
+                      ease: easing,
+                    }}
+                  >
+                    <Link
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`
+                        flex min-h-11 items-center gap-3
+                        text-[13px] font-medium
+                        transition-colors duration-200
+                        ${
+                          active
+                            ? "text-foreground"
+                            : "text-muted-foreground hover:text-foreground"
+                        }
+                      `}
+                    >
+                      <span
+                        className={`
+                          h-1 w-1 rounded-full bg-foreground
+                          transition-opacity duration-200
+                          ${active ? "opacity-100" : "opacity-0"}
+                        `}
+                      />
+                      {link.label}
+                    </Link>
+                  </motion.li>
+                )
+              })}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   )
 }

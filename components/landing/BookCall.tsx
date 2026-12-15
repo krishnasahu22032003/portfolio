@@ -1,90 +1,125 @@
-"use client"
 
-import { motion } from "framer-motion"
-import { Calendar, ArrowUpRight } from "lucide-react"
+"use client";
 
-const cardContainer = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.12, delayChildren: 0.1 },
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, CalendarDays } from "lucide-react";
+
+const ease = [0.16, 1, 0.3, 1] as const;
+
+const reveal = {
+  hidden: {
+    opacity: 0,
+    y: 10,
   },
-}
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 16, filter: "blur(6px)" },
-  show: {
+  visible: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
+    transition: {
+      duration: 0.6,
+      ease,
+    },
   },
-}
+};
 
-const LetsConnect = () => {
+export default function LetsConnect() {
+  const reduceMotion = useReducedMotion() ?? false;
+
   return (
-    <section className="container mx-auto max-w-2xl px-4 py-12">
-      <motion.h1
-        initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="font-serif text-[clamp(2rem,7vw,2.2rem)] font-semibold italic leading-none tracking-tight text-foreground"
-      >
-        Let&apos;s Connect
-      </motion.h1>
-
-      <motion.p
-        initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-        className="mt-4 text-[14px] leading-relaxed text-muted-foreground"
-      >
-        I&apos;m available for a quick call — pick a slot that works for you.
-      </motion.p>
-
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="mx-auto mt-7 w-full max-w-2xl min-w-0 pb-14 sm:mt-9 sm:pb-20"
+    >
       <motion.div
-        variants={cardContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: "-80px" }}
-        className="mt-8 flex flex-col items-center gap-4 rounded-2xl border border-border/70 bg-card px-6 py-8 text-center sm:px-10 sm:py-8"
+        initial={reduceMotion ? false : "hidden"}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={{
+          hidden: {},
+          visible: {
+            transition: {
+              staggerChildren: reduceMotion ? 0 : 0.09,
+            },
+          },
+        }}
+        className="border-t border-border pt-7 sm:pt-9"
       >
+        {/* Section identity */}
         <motion.div
-          variants={fadeUp}
-          className="skill-inner-shadow flex h-11 w-11 items-center justify-center rounded-full border border-border/70 bg-background"
+          variants={reveal}
+          className="mb-5 flex items-center gap-3"
         >
-          <Calendar className="h-5 w-5 text-foreground" />
+          <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-muted-foreground">
+            07
+          </span>
+
+          <span className="h-px w-7 bg-border" />
+
+          <span className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground">
+            GET IN TOUCH
+          </span>
         </motion.div>
 
+        {/* Heading */}
         <motion.h2
-          variants={fadeUp}
-          className="font-serif text-[19px] font-semibold italic tracking-tight text-foreground sm:text-[21px]"
+          id="contact-heading"
+          variants={reveal}
+          className="text-[clamp(1.8rem,3.8vw,2.25rem)] font-medium leading-[1.15] tracking-[-0.05em] text-foreground"
         >
-          Book a Call
+          Let's make something meaningful.
         </motion.h2>
 
-        <motion.p
-          variants={fadeUp}
-          className="max-w-sm text-[13px] leading-relaxed text-muted-foreground sm:text-[14px]"
-        >
-          Have an opportunity, project, or question? Schedule a 30-minute call
-          at a time that works for you.
-        </motion.p>
+        {/* Description and action */}
+        <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8">
+          <motion.p
+            variants={reveal}
+            className="max-w-[390px] text-[13px] leading-[1.85] text-muted-foreground sm:text-sm"
+          >
+            Have a project in mind, an interesting opportunity, or an idea
+            worth exploring? I'd be glad to hear about it.
+          </motion.p>
 
-        <motion.a
-          variants={fadeUp}
-          href="https://cal.com/krishnasahu/intro-call"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-inner-shadow mt-2 inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background px-5 py-2 text-[13px] font-medium tracking-wide text-foreground transition-opacity duration-200 hover:opacity-80"
+          <motion.div
+            variants={reveal}
+            className="flex flex-col items-start gap-2.5 sm:items-end"
+          >
+            <a
+              href="https://cal.com/krishnasahu/intro-call"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex min-h-10 items-center gap-2.5 border border-border px-3.5 py-2 text-[12px] font-medium text-foreground transition-[border-color,color] duration-300 hover:border-foreground/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 focus-visible:ring-offset-4"
+            >
+              <CalendarDays size={13} strokeWidth={1.7} />
+
+              <span>Book a 30-minute call</span>
+
+              <ArrowUpRight
+                size={13}
+                strokeWidth={1.7}
+                className="text-muted-foreground transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </a>
+
+            <span className="font-mono text-[9px] tracking-[0.08em] text-muted-foreground">
+              OPEN TO INTERESTING OPPORTUNITIES
+            </span>
+          </motion.div>
+        </div>
+
+        {/* Closing detail */}
+        <motion.div
+          variants={reveal}
+          className="mt-10 flex items-center justify-between gap-4 border-t border-border/70 pt-4 sm:mt-12"
         >
-          Schedule a Call
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </motion.a>
+          <span className="font-mono text-[9px] tracking-[0.12em] text-muted-foreground">
+            KRISHNA SAHU
+          </span>
+
+          <span className="font-mono text-[9px] tracking-[0.08em] text-muted-foreground">
+            THANKS FOR STOPPING BY.
+          </span>
+        </motion.div>
       </motion.div>
     </section>
-  )
+  );
 }
-
-export default LetsConnect

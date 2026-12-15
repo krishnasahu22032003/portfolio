@@ -1,18 +1,22 @@
-"use client"
 
-import Image from "next/image"
-import { motion } from "framer-motion"
-import { ExternalLink } from "lucide-react"
-import { FaGithub } from "react-icons/fa6"
+"use client";
+
+import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { FaGithub } from "react-icons/fa6";
 
 interface ProjectCardProps {
-  title: string
-  description: string
-  image: string
-  github?: string
-  live?: string
-  stack: string[]
+  title: string;
+  description: string;
+  image: string;
+  github?: string;
+  live?: string;
+  stack: string[];
+  index?: number;
 }
+
+const ease = [0.16, 1, 0.3, 1] as const;
 
 export function ProjectCard({
   title,
@@ -21,29 +25,40 @@ export function ProjectCard({
   github,
   live,
   stack,
+  index = 0,
 }: ProjectCardProps) {
+  const reduceMotion = useReducedMotion() ?? false;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
+    <motion.article
+      initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{
+        duration: reduceMotion ? 0 : 0.7,
+        delay: reduceMotion ? 0 : index * 0.09,
+        ease,
+      }}
+      className="group flex min-w-0 flex-col"
     >
-      <div className="relative aspect-video w-full overflow-hidden border-b border-border bg-muted">
+      {/* Product preview */}
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-border bg-muted">
         <Image
           src={image}
-          alt={title}
+          alt={`${title} project preview`}
           fill
-          sizes="(max-width: 640px) 100vw, 50vw"
-          className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+          sizes="(max-width: 639px) 100vw, (max-width: 767px) 50vw, 320px"
+          className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035]"
         />
+
+        <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/[0.03]" />
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-4">
-          <h3 className="font-serif text-lg font-semibold leading-snug tracking-tight text-foreground sm:text-xl">
-            {title}
+      {/* Project information */}
+      <div className="flex flex-1 flex-col pt-4">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="min-w-0 text-[15px] font-medium tracking-[-0.025em] text-foreground transition-colors duration-300 sm:text-base">
+            {title.trim()}
           </h3>
 
           <div className="flex shrink-0 items-center gap-3 pt-0.5">
@@ -52,41 +67,52 @@ export function ProjectCard({
                 href={github}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${title} on GitHub`}
-                className="text-muted-foreground/70 transition-colors duration-200 hover:text-foreground"
+                aria-label={`${title} source code on GitHub`}
+                className="text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
               >
-                <FaGithub className="h-[18px] w-[18px]" />
+                <FaGithub size={16} />
               </a>
             )}
+
             {live && (
               <a
                 href={live}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${title} live site`}
-                className="text-muted-foreground/70 transition-colors duration-200 hover:text-foreground"
+                aria-label={`${title} live project`}
+                className="text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
               >
-                <ExternalLink className="h-[18px] w-[18px]" />
+                <ArrowUpRight size={16} strokeWidth={1.7} />
               </a>
             )}
           </div>
         </div>
 
-        <p className="text-[13.5px] leading-relaxed text-muted-foreground sm:text-sm">
+        <p className="mt-2 line-clamp-3 text-[12.5px] leading-[1.75] text-muted-foreground sm:text-[13px]">
           {description}
         </p>
 
-        <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
-          {stack.map((tech) => (
+        {/* Technology metadata */}
+        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          {stack.slice(0, 4).map((tech, index) => (
             <span
               key={tech}
-              className="tag-inner-shadow rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium tracking-wide text-muted-foreground"
+              className="inline-flex items-center gap-2 font-mono text-[9px] tracking-[0.015em] text-muted-foreground/80 sm:text-[10px]"
             >
-              {tech}
+              {index > 0 && (
+                <span className="h-[3px] w-[3px] rounded-full bg-border" />
+              )}
+              {tech.trim()}
             </span>
           ))}
+
+          {stack.length > 4 && (
+            <span className="font-mono text-[9px] text-muted-foreground/60 sm:text-[10px]">
+              +{stack.length - 4}
+            </span>
+          )}
         </div>
       </div>
-    </motion.div>
-  )
+    </motion.article>
+  );
 }
