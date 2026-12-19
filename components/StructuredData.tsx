@@ -3,7 +3,7 @@ export default function StructuredData() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Krishna Sahu",
-image: "https://krishnastack.com/og-image-v3.png",
+image: "https://krishnastack.com/og-image.png",
     jobTitle: "Full Stack Software Engineer",
     description:
       "Full Stack Software Engineer specializing in React, Next.js, Node.js, TypeScript, AWS, and DevOps.",

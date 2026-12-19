@@ -45,30 +45,34 @@ export const metadata: Metadata = {
   creator: siteName,
   applicationName: siteName,
 
-openGraph: {
-  type: "website",
-  locale: "en_US",
-  url: siteUrl,
-  title: `${siteName} — Software Engineer`,
-  description: siteDescription,
-  siteName,
-  images: [
-    {
-      url: "/og-image-v3.png",
-      width: 1200,
-      height: 630,
-      alt: "Krishna Sahu — Software Engineer",
-    },
-  ],
-},
-twitter: {
-  card: "summary_large_image",
-  title: `${siteName} — Software Engineer`,
-  description: siteDescription,
-  images: ["/og-image-v3.png"],
-  creator: "@krishnasahu2203",
-  site: "@krishnasahu2203",
-},
+
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    title: `${siteName} — Software Engineer`,
+    description: siteDescription,
+    siteName,
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: "Krishna Sahu — Software Engineer | Build. Scale. Optimize. Explore my work.",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteName} — Software Engineer`,
+    description: siteDescription,
+    images: ["/og-image.jpg"],
+    creator: "@krishnasahu2203",
+    site: "@krishnasahu2203",
+  },
+
 
   icons: {
     icon: "/favicon.ico",
