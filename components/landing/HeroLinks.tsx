@@ -3,7 +3,11 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { Mail } from "lucide-react";
-import { FaGithub, FaLinkedin } from "react-icons/fa6";
+import {
+  FaGithub,
+  FaLinkedin,
+  FaMedium,
+} from "react-icons/fa6";
 
 const XIcon = ({ className }: { className?: string }) => (
   <svg
@@ -16,19 +20,12 @@ const XIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const MediumIcon = ({ className }: { className?: string }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className={className}
-    aria-hidden="true"
-  >
-    <path d="M13.5 12c0 5-3.6 9-8 9s-8-4-8-9 3.6-9 8-9 8 4 8 9Zm9.5 0c0 4.7-1.8 8.5-4 8.5s-4-3.8-4-8.5 1.8-8.5 4-8.5 4 3.8 4 8.5Zm3 0c0 4.2-.6 7.6-1.5 7.6S22 16.2 22 12s.6-7.6 1.5-7.6S25 7.8 25 12Z" transform="translate(-1.5)" />
-  </svg>
-);
-
 const links = [
-  { label: "X", href: "https://x.com/krishnasahu2203", icon: XIcon },
+  {
+    label: "X",
+    href: "https://x.com/krishnasahu2203",
+    icon: XIcon,
+  },
   {
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/krishnasahu22/",
@@ -42,7 +39,7 @@ const links = [
   {
     label: "Medium",
     href: "https://medium.com/@krishnasahu22",
-    icon: MediumIcon,
+    icon: FaMedium,
   },
   {
     label: "Email",
@@ -56,62 +53,89 @@ const container = {
   show: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.15,
+      staggerChildren: 0.055,
+      delayChildren: 0.12,
     },
   },
 };
 
 const item = {
-  hidden: { opacity: 0, y: 4 },
+  hidden: { opacity: 0, y: 3 },
   show: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.4,
+      duration: 0.35,
       ease: [0.16, 1, 0.3, 1] as const,
     },
   },
 };
 
 const HeroLinks = () => {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   return (
     <motion.div
-      variants={container}
+      variants={shouldReduceMotion ? undefined : container}
       initial={shouldReduceMotion ? false : "hidden"}
-      animate="show"
-      className="flex items-center justify-center gap-1.5 sm:gap-2"
+      animate={shouldReduceMotion ? undefined : "show"}
+      className="flex items-center justify-center gap-1"
     >
-      {links.map(({ label, href, icon: Icon }) => (
-        <motion.div
-          key={label}
-          variants={shouldReduceMotion ? undefined : item}
-          className="group relative"
-        >
-          <a
-            href={href}
-            target={href.startsWith("mailto:") ? undefined : "_blank"}
-            rel={
-              href.startsWith("mailto:")
-                ? undefined
-                : "noopener noreferrer"
-            }
-            aria-label={label}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground/70 transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          >
-            <Icon className="h-[15px] w-[15px] sm:h-4 sm:w-4" />
-          </a>
+      {links.map(({ label, href, icon: Icon }) => {
+        const isEmail = href.startsWith("mailto:");
 
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-full z-10 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-sm bg-foreground px-1.5 py-0.5 text-[10px] font-medium text-background opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+        return (
+          <motion.div
+            key={label}
+            variants={shouldReduceMotion ? undefined : item}
+            className="group relative"
           >
-            {label}
-          </span>
-        </motion.div>
-      ))}
+            <a
+              href={href}
+              target={isEmail ? undefined : "_blank"}
+              rel={isEmail ? undefined : "noopener noreferrer"}
+              aria-label={label}
+              className="
+                flex h-7 w-7 items-center justify-center
+                rounded-md
+                text-muted-foreground/70
+                transition-colors duration-200
+                hover:bg-muted/70 hover:text-foreground
+                focus-visible:bg-muted/70
+                focus-visible:text-foreground
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-ring
+                focus-visible:ring-offset-2
+                focus-visible:ring-offset-background
+              "
+            >
+              <Icon className="h-[15px] w-[15px] sm:h-4 sm:w-4" />
+            </a>
+
+            {/* Accessible hover and keyboard tooltip */}
+            <span
+              aria-hidden="true"
+              className="
+                pointer-events-none absolute left-1/2 top-full z-20
+                mt-2 -translate-x-1/2 translate-y-1
+                whitespace-nowrap rounded-md
+                bg-foreground px-2 py-1
+                text-[10px] font-medium tracking-wide
+                text-background
+                opacity-0
+                transition-all duration-200
+                group-hover:translate-y-0
+                group-hover:opacity-100
+                group-focus-within:translate-y-0
+                group-focus-within:opacity-100
+              "
+            >
+              {label}
+            </span>
+          </motion.div>
+        );
+      })}
     </motion.div>
   );
 };
