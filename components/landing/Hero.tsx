@@ -6,7 +6,7 @@ import { TextReveal } from "@/components/ui/text-reveal";
 import HeroLinks from "./HeroLinks";
 
 const name = "Krishna Sahu";
-const keywords = ["Build", "Scale", "Optimize"];
+const keywords = ["Envision", "Engineer", "Scale"];
 
 const Hero = () => {
   const shouldReduceMotion = useReducedMotion() ?? false;
